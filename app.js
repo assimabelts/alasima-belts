@@ -25,13 +25,41 @@ $("#form").addEventListener("submit", async e => {
   if(f._honey.value) return;
   const items = [...picked].map(id => PRODUCTS.find(x=>x.id==id).name).join("، ") || "—";
   const data = {"الاسم":f.name.value,"الموبايل":f.phone.value,"الشركة":f.company.value,"المحافظة":f.city.value,"المنتجات":items,"ملاحظات":f.notes.value};
-  if(!S.orderEmail){ msg.className="err"; msg.textContent="إيميل استقبال الطلبات لسه متضبطش. (نسخة تجريبية)"; return; }
+  if(!S.formKey){ msg.className="err"; msg.textContent="استقبال الطلبات لسه متضبطش. (نسخة تجريبية)"; return; }
   $("#send").disabled = true; msg.className=""; msg.textContent="جاري الإرسال...";
   try{
-    const r = await fetch("https://formsubmit.co/ajax/"+encodeURIComponent(S.orderEmail),{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({...data,_subject:"طلب جديد من موقع العاصمة للسيور",_template:"table"})});
-    if(!r.ok) throw 0;
+    const r = await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({...data,access_key:S.formKey,subject:"طلب جديد من موقع العاصمة للسيور",from_name:"موقع العاصمة للسيور"})});
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok || j.success===false) throw 0;
     msg.className="ok"; msg.textContent="تم استلام طلبك. هنتواصل معاك قريباً."; f.reset(); picked.clear(); renderPicked();
     grid.querySelectorAll("[data-id]").forEach(b=>b.textContent="أضف للطلب");
   }catch(_){ msg.className="err"; msg.textContent="حصلت مشكلة في الإرسال. جرب تاني أو كلمنا مباشرة."; }
   $("#send").disabled = false;
 });
+
+// زرار الطلب على واتساب: بيشتغل بس لو الرقم في config.js رقم موبايل مصري حقيقي
+(function(){
+  const raw = String(S.whatsapp || "").replace(/[\s-]/g, "");
+  const ok = /^01[0125]\d{8}$/.test(raw);
+  const btn = document.createElement("a");
+  btn.className = "btn wa" + (ok ? "" : " off");
+  btn.textContent = ok ? "اطلب على واتساب" : "زرار واتساب (الرقم لسه متحطش)";
+  if(ok){
+    btn.target = "_blank"; btn.rel = "noopener";
+    btn.href = "https://wa.me/20" + raw.slice(1);
+    btn.addEventListener("click", () => {
+      const f = $("#form");
+      const items = [...picked].map(id => PRODUCTS.find(x=>x.id==id).name).join("، ");
+      const lines = ["السلام عليكم، عايز أطلب من العاصمة للسيور:"];
+      if(items) lines.push("المنتجات: " + items);
+      if(f.notes.value.trim()) lines.push("تفاصيل: " + f.notes.value.trim());
+      if(f.name.value.trim()) lines.push("الاسم: " + f.name.value.trim());
+      btn.href = "https://wa.me/20" + raw.slice(1) + "?text=" + encodeURIComponent(lines.join("\n"));
+    });
+  } else {
+    btn.setAttribute("aria-disabled", "true");
+    btn.addEventListener("click", e => e.preventDefault());
+  }
+  $("#send").insertAdjacentElement("afterend", btn);
+  if(ok && !S.phoneDisplay) $("#contact").textContent = raw;
+})();
