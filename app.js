@@ -35,12 +35,10 @@ $("#form").addEventListener("submit", async e => {
   $("#send").disabled = false;
 });
 
-// زرار واتساب عائم: بيظهر بس لو الرقم في config.js رقم موبايل مصري حقيقي (غير كده بيتخبّى)
+// زرار واتساب عائم: بيظهر دايماً، وبيشتغل لما الرقم في config.js يبقى رقم موبايل مصري حقيقي
 (function(){
   const raw = String(S.whatsapp || "").replace(/[\s-]/g, "");
   const ok = /^01[0125]\d{8}$/.test(raw);
-  const preview = /[?&]wa=preview/.test(location.search);
-  if(!ok && !preview) return;
   const btn = document.createElement("a");
   btn.className = "wa-float";
   btn.setAttribute("aria-label", "اطلب على واتساب");
