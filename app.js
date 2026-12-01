@@ -35,6 +35,7 @@ function drawRows(){
 }
 function openModal(id){ modalId = id; rowVals = (arr(id)).map(z => ({...z})); mv("title").textContent = PRODUCTS.find(x=>x.id==id).name; mv("cnt").value = rowVals.length || 1; mv("err").textContent = ""; drawRows(); modal.hidden = false; mv("cnt").focus(); }
 function closeModal(){ modal.hidden = true; modalId = null; }
+["focus","click"].forEach(ev => mv("cnt").addEventListener(ev, e => e.target.select()));
 mv("cnt").addEventListener("input", () => { if(mv("cnt").value.trim() === "") return; readRows(); drawRows(); });
 grid.addEventListener("click", e => { const b = e.target.closest("[data-id]"); if(!b) return; openModal(+b.dataset.id); });
 mv("cancel").addEventListener("click", closeModal);
