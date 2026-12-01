@@ -10,11 +10,33 @@ const grid = $("#grid");
 grid.innerHTML = PRODUCTS.map(p => `<article class="card">${p.img?`<div class="ph pic"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>`:`<div class="ph">⚙</div>`}<h3>${p.name}</h3><p>${p.desc}</p><button type="button" class="btn sm" data-id="${p.id}">أضف للطلب</button></article>`).join("");
 function renderPicked(){
   const el = $("#picked");
+  try{ updateCart(); }catch(_){}
   if(!picked.size){ el.innerHTML = "<em>لسه ما اخترتش منتجات. اختار من الأعلى أو اكتب طلبك في الملاحظات.</em>"; return; }
   el.innerHTML = [...picked].map(id => { const p = PRODUCTS.find(x=>x.id==id); return `<span class="chip">${p.name} <button type="button" data-rm="${id}" aria-label="حذف">×</button></span>`; }).join("");
 }
 grid.addEventListener("click", e => { const b = e.target.closest("[data-id]"); if(!b) return; const id=+b.dataset.id; picked.add(id); b.textContent="✓ تمت الإضافة"; renderPicked(); });
 $("#picked").addEventListener("click", e => { const b=e.target.closest("[data-rm]"); if(!b) return; picked.delete(+b.dataset.rm); const g=grid.querySelector(`[data-id="${b.dataset.rm}"]`); if(g) g.textContent="أضف للطلب"; renderPicked(); });
+
+// السلة العائمة: بتظهر بعد "أضف للطلب" وبتخفى لما تبقى فاضية
+const cartBtn = document.createElement("button");
+cartBtn.type = "button"; cartBtn.className = "cart-float"; cartBtn.hidden = true; cartBtn.setAttribute("aria-label", "سلة الطلب");
+cartBtn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="#fff" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2v2h2l3.6 7.6-1.35 2.45A2 2 0 0 0 7 17h12v-2H7.4l1.1-2h7.45a2 2 0 0 0 1.75-1.03l3.58-6.49A1 1 0 0 0 20.4 4H5.2l-.94-2H1z"/></svg><span class="cart-count">0</span>';
+const cartPanel = document.createElement("div");
+cartPanel.className = "cart-panel"; cartPanel.hidden = true;
+document.body.appendChild(cartBtn); document.body.appendChild(cartPanel);
+function updateCart(){
+  const n = picked.size;
+  cartBtn.hidden = n === 0;
+  cartBtn.querySelector(".cart-count").textContent = n;
+  if(!n){ cartPanel.hidden = true; return; }
+  cartPanel.innerHTML = '<h4>طلبك (' + n + ')</h4><ul>' + [...picked].map(id => { const p = PRODUCTS.find(x=>x.id==id); return '<li><span>' + p.name + '</span><button type="button" data-cart-rm="' + id + '" aria-label="حذف">×</button></li>'; }).join("") + '</ul><button type="button" class="btn" data-cart-go>كمّل الطلب</button>';
+}
+cartBtn.addEventListener("click", () => { cartPanel.hidden = !cartPanel.hidden; });
+cartPanel.addEventListener("click", e => {
+  const r = e.target.closest("[data-cart-rm]");
+  if(r){ picked.delete(+r.dataset.cartRm); const g = grid.querySelector('[data-id="' + r.dataset.cartRm + '"]'); if(g) g.textContent = "أضف للطلب"; renderPicked(); return; }
+  if(e.target.closest("[data-cart-go]")){ cartPanel.hidden = true; $("#order").scrollIntoView({behavior:"smooth"}); }
+});
 if(S.phoneDisplay) $("#contact").textContent = S.phoneDisplay;
 $("#form").addEventListener("submit", async e => {
   e.preventDefault();
