@@ -43,3 +43,4 @@ footer{background:var(--dark);color:#cfd8ea;padding:20px 0;text-align:center;fon
 .btn.wa{background:#1fa855;margin-inline-start:8px}.btn.wa.off{background:#b9c0cc;color:#fff;cursor:not-allowed;font-weight:600}
 
 .ph.pic{height:auto;aspect-ratio:13/9;background:#fff;overflow:hidden}.ph.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.row3{grid-template-columns:repeat(3,1fr)}@media(max-width:560px){.row3{grid-template-columns:1fr 1fr 1fr}.row3 label{font-size:.8rem}}
