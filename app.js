@@ -4,18 +4,40 @@ const PRODUCTS = [
   {id:2,name:"سير PVC للمواد الغذائية",desc:"سطح أملس وسهل التنظيف للمصانع والمخابز.",img:IMG_WHITE},
   {id:7,name:"سير PVC أخضر للخطوط الصناعية",desc:"سطح أملس متين لخطوط النقل والتعبئة.",img:IMG_GREEN}
 ];
-const S = window.SITE || {}, picked = new Set();
+const S = window.SITE || {}, picked = new Set(), sizes = {};
+const sz = id => sizes[id] || {};
+const hasSz = id => { const z = sz(id); return !!(z.len||z.wid||z.thk); };
+const szText = id => { const z = sz(id); return "الطول " + (z.len||"-") + " × العرض " + (z.wid||"-") + " × السمك " + (z.thk||"-") + " مم"; };
+const itemLine = id => { const p = PRODUCTS.find(x=>x.id==id); return p.name + (hasSz(id) ? " (" + szText(id) + ")" : ""); };
 const $ = s => document.querySelector(s);
 const grid = $("#grid");
 grid.innerHTML = PRODUCTS.map(p => `<article class="card">${p.img?`<div class="ph pic"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>`:`<div class="ph">⚙</div>`}<h3>${p.name}</h3><p>${p.desc}</p><button type="button" class="btn sm" data-id="${p.id}">أضف للطلب</button></article>`).join("");
-function renderPicked(){
+function renderPicked(noCart){
   const el = $("#picked");
-  try{ updateCart(); }catch(_){}
+  if(!noCart){ try{ updateCart(); }catch(_){} }
   if(!picked.size){ el.innerHTML = "<em>لسه ما اخترتش منتجات. اختار من الأعلى أو اكتب طلبك في الملاحظات.</em>"; return; }
-  el.innerHTML = [...picked].map(id => { const p = PRODUCTS.find(x=>x.id==id); return `<span class="chip">${p.name} <button type="button" data-rm="${id}" aria-label="حذف">×</button></span>`; }).join("");
+  el.innerHTML = [...picked].map(id => { const p = PRODUCTS.find(x=>x.id==id); return `<span class="chip">${itemLine(id)} <button type="button" data-rm="${id}" aria-label="حذف">×</button></span>`; }).join("");
 }
-grid.addEventListener("click", e => { const b = e.target.closest("[data-id]"); if(!b) return; const id=+b.dataset.id; picked.add(id); b.textContent="✓ تمت الإضافة"; renderPicked(); });
-$("#picked").addEventListener("click", e => { const b=e.target.closest("[data-rm]"); if(!b) return; picked.delete(+b.dataset.rm); const g=grid.querySelector(`[data-id="${b.dataset.rm}"]`); if(g) g.textContent="أضف للطلب"; renderPicked(); });
+const modal = document.createElement("div");
+modal.className = "modal"; modal.hidden = true;
+modal.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true"><h4 id="m-title"></h4><p class="cart-hint">اكتب مقاس السير بالمللي</p><div class="sz"><label>الطول (مم)<input id="m-len" type="text" inputmode="decimal"></label><label>العرض (مم)<input id="m-wid" type="text" inputmode="decimal"></label><label>السمك (مم)<input id="m-thk" type="text" inputmode="decimal"></label></div><p id="m-err" class="err" role="alert"></p><div class="m-actions"><button type="button" class="btn" id="m-ok">أضف للسلة</button><button type="button" class="btn ghost2" id="m-cancel">إلغاء</button></div></div>';
+document.body.appendChild(modal);
+let modalId = null;
+const mv = k => modal.querySelector("#m-" + k);
+function openModal(id){ modalId = id; const z = sz(id); mv("title").textContent = PRODUCTS.find(x=>x.id==id).name; mv("len").value = z.len||""; mv("wid").value = z.wid||""; mv("thk").value = z.thk||""; mv("err").textContent = ""; modal.hidden = false; mv("len").focus(); }
+function closeModal(){ modal.hidden = true; modalId = null; }
+grid.addEventListener("click", e => { const b = e.target.closest("[data-id]"); if(!b) return; openModal(+b.dataset.id); });
+mv("cancel").addEventListener("click", closeModal);
+modal.addEventListener("click", e => { if(e.target === modal) closeModal(); });
+mv("ok").addEventListener("click", () => {
+  const v = k => mv(k).value.trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const len = v("len"), wid = v("wid"), thk = v("thk");
+  if(!len || !wid || !thk){ mv("err").textContent = "من فضلك اكتب الطول والعرض والسمك."; return; }
+  const id = modalId; sizes[id] = {len, wid, thk}; picked.add(id);
+  const g = grid.querySelector('[data-id="' + id + '"]'); if(g) g.textContent = "✓ تمت الإضافة (تعديل المقاس)";
+  closeModal(); renderPicked();
+});
+$("#picked").addEventListener("click", e => { const b=e.target.closest("[data-rm]"); if(!b) return; picked.delete(+b.dataset.rm); delete sizes[b.dataset.rm]; const g=grid.querySelector(`[data-id="${b.dataset.rm}"]`); if(g) g.textContent="أضف للطلب"; renderPicked(); });
 
 // السلة العائمة: بتظهر بعد "أضف للطلب" وبتخفى لما تبقى فاضية
 const cartBtn = document.createElement("button");
@@ -29,12 +51,12 @@ function updateCart(){
   cartBtn.hidden = n === 0;
   cartBtn.querySelector(".cart-count").textContent = n;
   if(!n){ cartPanel.hidden = true; return; }
-  cartPanel.innerHTML = '<h4>طلبك (' + n + ')</h4><ul>' + [...picked].map(id => { const p = PRODUCTS.find(x=>x.id==id); return '<li><span>' + p.name + '</span><button type="button" data-cart-rm="' + id + '" aria-label="حذف">×</button></li>'; }).join("") + '</ul><button type="button" class="btn" data-cart-go>كمّل الطلب</button>';
+  cartPanel.innerHTML = '<h4>طلبك (' + n + ')</h4><ul>' + [...picked].map(id => { const p = PRODUCTS.find(x=>x.id==id); return '<li><div class="li-top"><span>' + p.name + '</span><button type="button" data-cart-rm="' + id + '" aria-label="حذف">×</button></div><small>' + szText(id) + '</small></li>'; }).join("") + '</ul><button type="button" class="btn" data-cart-go>كمّل الطلب</button>';
 }
 cartBtn.addEventListener("click", () => { cartPanel.hidden = !cartPanel.hidden; });
 cartPanel.addEventListener("click", e => {
   const r = e.target.closest("[data-cart-rm]");
-  if(r){ picked.delete(+r.dataset.cartRm); const g = grid.querySelector('[data-id="' + r.dataset.cartRm + '"]'); if(g) g.textContent = "أضف للطلب"; renderPicked(); return; }
+  if(r){ picked.delete(+r.dataset.cartRm); delete sizes[r.dataset.cartRm]; const g = grid.querySelector('[data-id="' + r.dataset.cartRm + '"]'); if(g) g.textContent = "أضف للطلب"; renderPicked(); return; }
   if(e.target.closest("[data-cart-go]")){ cartPanel.hidden = true; $("#order").scrollIntoView({behavior:"smooth"}); }
 });
 if(S.phoneDisplay) $("#contact").textContent = S.phoneDisplay;
@@ -43,15 +65,15 @@ $("#form").addEventListener("submit", async e => {
   const f = e.target, msg = $("#msg");
   if(!f.name.value.trim() || !f.phone.value.trim()){ msg.className="err"; msg.textContent="من فضلك اكتب الاسم ورقم الموبايل."; return; }
   if(f._honey.value) return;
-  const items = [...picked].map(id => PRODUCTS.find(x=>x.id==id).name).join("، ") || "—";
-  const data = {"الاسم":f.name.value,"الموبايل":f.phone.value,"الشركة":f.company.value,"المحافظة":f.city.value,"المنتجات":items,"الطول (مم)":f.len.value,"العرض (مم)":f.wid.value,"السمك (مم)":f.thk.value,"ملاحظات":f.notes.value};
+  const items = [...picked].map(itemLine).join("\n") || "—";
+  const data = {"الاسم":f.name.value,"الموبايل":f.phone.value,"الشركة":f.company.value,"المحافظة":f.city.value,"المنتجات":items,"ملاحظات":f.notes.value};
   if(!S.formKey){ msg.className="err"; msg.textContent="استقبال الطلبات لسه متضبطش. (نسخة تجريبية)"; return; }
   $("#send").disabled = true; msg.className=""; msg.textContent="جاري الإرسال...";
   try{
     const r = await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({...data,access_key:S.formKey,subject:"طلب جديد من موقع العاصمة للسيور",from_name:"موقع العاصمة للسيور"})});
     const j = await r.json().catch(()=>({}));
     if(!r.ok || j.success===false) throw 0;
-    msg.className="ok"; msg.textContent="تم استلام طلبك. هنتواصل معاك قريباً."; f.reset(); picked.clear(); renderPicked();
+    msg.className="ok"; msg.textContent="تم استلام طلبك. هنتواصل معاك قريباً."; f.reset(); picked.clear(); Object.keys(sizes).forEach(k=>delete sizes[k]); renderPicked();
     grid.querySelectorAll("[data-id]").forEach(b=>b.textContent="أضف للطلب");
   }catch(_){ msg.className="err"; msg.textContent="حصلت مشكلة في الإرسال. جرب تاني أو كلمنا مباشرة."; }
   $("#send").disabled = false;
@@ -71,10 +93,8 @@ $("#form").addEventListener("submit", async e => {
     btn.href = "https://wa.me/20" + raw.slice(1);
     btn.addEventListener("click", () => {
       const f = $("#form");
-      const items = [...picked].map(id => PRODUCTS.find(x=>x.id==id).name).join("، ");
       const lines = ["السلام عليكم، عايز أطلب من العاصمة للسيور:"];
-      if(items) lines.push("المنتجات: " + items);
-      if(f.len.value.trim()||f.wid.value.trim()||f.thk.value.trim()) lines.push("المقاس (مم): الطول "+(f.len.value.trim()||"-")+" × العرض "+(f.wid.value.trim()||"-")+" × السمك "+(f.thk.value.trim()||"-"));
+      [...picked].forEach((id,i) => lines.push((i+1) + ") " + itemLine(id)));
       if(f.notes.value.trim()) lines.push("تفاصيل: " + f.notes.value.trim());
       if(f.name.value.trim()) lines.push("الاسم: " + f.name.value.trim());
       btn.href = "https://wa.me/20" + raw.slice(1) + "?text=" + encodeURIComponent(lines.join("\n"));
