@@ -35,13 +35,17 @@ $("#form").addEventListener("submit", async e => {
   $("#send").disabled = false;
 });
 
-// زرار الطلب على واتساب: بيشتغل بس لو الرقم في config.js رقم موبايل مصري حقيقي
+// زرار واتساب عائم: بيظهر بس لو الرقم في config.js رقم موبايل مصري حقيقي (غير كده بيتخبّى)
 (function(){
   const raw = String(S.whatsapp || "").replace(/[\s-]/g, "");
   const ok = /^01[0125]\d{8}$/.test(raw);
+  const preview = /[?&]wa=preview/.test(location.search);
+  if(!ok && !preview) return;
   const btn = document.createElement("a");
-  btn.className = "btn wa" + (ok ? "" : " off");
-  btn.textContent = ok ? "اطلب على واتساب" : "زرار واتساب (الرقم لسه متحطش)";
+  btn.className = "wa-float";
+  btn.setAttribute("aria-label", "اطلب على واتساب");
+  btn.title = "اطلب على واتساب";
+  btn.innerHTML = '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16.04 3C8.84 3 3 8.83 3 16.02c0 2.3.6 4.55 1.74 6.53L3 29l6.62-1.7a13 13 0 0 0 6.42 1.64h.01C23.23 28.94 29 23.1 29 15.92 29 12.47 27.66 9.2 25.2 6.76A12.9 12.9 0 0 0 16.04 3zm0 23.7h-.01a10.8 10.8 0 0 1-5.5-1.5l-.4-.23-3.93 1.01 1.05-3.83-.26-.4a10.7 10.7 0 0 1-1.66-5.74c0-5.95 4.86-10.8 10.83-10.8 2.89 0 5.6 1.12 7.64 3.16a10.7 10.7 0 0 1 3.17 7.64c0 5.96-4.86 10.8-10.83 10.8zm5.94-8.09c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.74.16-.22.33-.85 1.06-1.04 1.28-.19.22-.38.24-.7.08-.33-.16-1.38-.51-2.62-1.62-.97-.86-1.62-1.93-1.81-2.25-.19-.33-.02-.5.14-.66.15-.15.33-.38.49-.57.16-.19.22-.33.33-.55.11-.22.05-.41-.03-.57-.08-.16-.74-1.78-1.01-2.44-.27-.64-.54-.55-.74-.56h-.63c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.7 0 1.6 1.17 3.14 1.33 3.36.16.22 2.3 3.5 5.56 4.91.78.33 1.38.53 1.85.68.78.25 1.49.21 2.05.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.63-.38z"/></svg>';
   if(ok){
     btn.target = "_blank"; btn.rel = "noopener";
     btn.href = "https://wa.me/20" + raw.slice(1);
@@ -59,6 +63,6 @@ $("#form").addEventListener("submit", async e => {
     btn.setAttribute("aria-disabled", "true");
     btn.addEventListener("click", e => e.preventDefault());
   }
-  $("#send").insertAdjacentElement("afterend", btn);
+  document.body.appendChild(btn);
   if(ok && !S.phoneDisplay) $("#contact").textContent = raw;
 })();
