@@ -22,7 +22,7 @@ $("#form").addEventListener("submit", async e => {
   if(!f.name.value.trim() || !f.phone.value.trim()){ msg.className="err"; msg.textContent="من فضلك اكتب الاسم ورقم الموبايل."; return; }
   if(f._honey.value) return;
   const items = [...picked].map(id => PRODUCTS.find(x=>x.id==id).name).join("، ") || "—";
-  const data = {"الاسم":f.name.value,"الموبايل":f.phone.value,"الشركة":f.company.value,"المحافظة":f.city.value,"المنتجات":items,"ملاحظات":f.notes.value};
+  const data = {"الاسم":f.name.value,"الموبايل":f.phone.value,"الشركة":f.company.value,"المحافظة":f.city.value,"المنتجات":items,"الطول (مم)":f.len.value,"العرض (مم)":f.wid.value,"السمك (مم)":f.thk.value,"ملاحظات":f.notes.value};
   if(!S.formKey){ msg.className="err"; msg.textContent="استقبال الطلبات لسه متضبطش. (نسخة تجريبية)"; return; }
   $("#send").disabled = true; msg.className=""; msg.textContent="جاري الإرسال...";
   try{
@@ -50,6 +50,7 @@ $("#form").addEventListener("submit", async e => {
       const items = [...picked].map(id => PRODUCTS.find(x=>x.id==id).name).join("، ");
       const lines = ["السلام عليكم، عايز أطلب من العاصمة للسيور:"];
       if(items) lines.push("المنتجات: " + items);
+      if(f.len.value.trim()||f.wid.value.trim()||f.thk.value.trim()) lines.push("المقاس (مم): الطول "+(f.len.value.trim()||"-")+" × العرض "+(f.wid.value.trim()||"-")+" × السمك "+(f.thk.value.trim()||"-"));
       if(f.notes.value.trim()) lines.push("تفاصيل: " + f.notes.value.trim());
       if(f.name.value.trim()) lines.push("الاسم: " + f.name.value.trim());
       btn.href = "https://wa.me/20" + raw.slice(1) + "?text=" + encodeURIComponent(lines.join("\n"));
