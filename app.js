@@ -118,3 +118,22 @@ $("#form").addEventListener("submit", async e => {
   document.body.appendChild(btn);
   if(ok && !S.phoneDisplay) $("#contact").textContent = raw;
 })();
+
+/* اخفِ أزرار العوم (واتساب والسلة) لما قسم الطلب يبان، عشان مايغطوش زر الإرسال */
+(function () {
+  var order = document.getElementById('order');
+  if (!order || !('IntersectionObserver' in window)) return;
+  var floats = [];
+  function add(el) { if (el) { el.style.transition = 'opacity .2s ease'; floats.push(el); } }
+  add(document.querySelector('.wa-float'));
+  add(document.querySelector('.cart-float'));
+  if (!floats.length) return;
+  var io = new IntersectionObserver(function (entries) {
+    var shown = entries[0].isIntersecting;
+    floats.forEach(function (el) {
+      el.style.opacity = shown ? '0' : '1';
+      el.style.pointerEvents = shown ? 'none' : 'auto';
+    });
+  }, { threshold: 0.25 });
+  io.observe(order);
+})();
