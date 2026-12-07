@@ -20,7 +20,7 @@ function renderPicked(noCart){
 }
 const modal = document.createElement("div");
 modal.className = "modal"; modal.hidden = true;
-modal.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true"><h4 id="m-title"></h4><label class="cnt">عدد السيور<input id="m-cnt" type="text" inputmode="numeric" value="1"></label><p class="cart-hint">اكتب مقاس كل سير بالمللي</p><div id="m-rows" class="m-rows"></div><p id="m-err" class="err" role="alert"></p><div class="m-actions"><button type="button" class="btn" id="m-ok">أضف لطلب السعر</button><button type="button" class="btn ghost2" id="m-cancel">إلغاء</button></div></div>';
+modal.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true"><h4 id="m-title"></h4><label class="cnt">عدد السيور<input id="m-cnt" type="text" inputmode="numeric" value="1"></label><p class="cart-hint">اكتب مقاس كل سير بالمللي</p><div id="m-rows" class="m-rows"></div><p id="m-err" class="err" role="alert"></p><div class="m-actions"><button type="button" class="btn" id="m-ok">أضف للطلب</button><button type="button" class="btn ghost2" id="m-cancel">إلغاء</button></div></div>';
 document.body.appendChild(modal);
 let modalId = null, rowVals = [];
 const mv = k => modal.querySelector("#m-" + k);
