@@ -11,7 +11,7 @@ const itemLine = id => { const p = PRODUCTS.find(x=>x.id==id), a = arr(id); retu
 const chipLine = id => { const p = PRODUCTS.find(x=>x.id==id), a = arr(id); return p.name + " ×" + a.length + " (" + a.map(z => z.len + "×" + z.wid + "×" + z.thk).join(" | ") + ")"; };
 const $ = s => document.querySelector(s);
 const grid = $("#grid");
-grid.innerHTML = PRODUCTS.map(p => `<article class="card">${p.img?`<div class="ph pic"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>`:`<div class="ph">⚙</div>`}<h3>${p.name}</h3><p>${p.desc}</p><button type="button" class="btn sm" data-id="${p.id}">أضف للطلب</button></article>`).join("");
+grid.innerHTML = PRODUCTS.map(p => `<article class="card">${p.img?`<div class="ph pic"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>`:`<div class="ph">⚙</div>`}<h3>${p.name}</h3><p>${p.desc}</p><p class="price-note">السعر حسب المقاس والكمية</p><button type="button" class="btn sm" data-id="${p.id}">اطلب سعر</button></article>`).join("");
 function renderPicked(noCart){
   const el = $("#picked");
   if(!noCart){ try{ updateCart(); }catch(_){} }
@@ -20,7 +20,7 @@ function renderPicked(noCart){
 }
 const modal = document.createElement("div");
 modal.className = "modal"; modal.hidden = true;
-modal.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true"><h4 id="m-title"></h4><label class="cnt">عدد السيور<input id="m-cnt" type="text" inputmode="numeric" value="1"></label><p class="cart-hint">اكتب مقاس كل سير بالمللي</p><div id="m-rows" class="m-rows"></div><p id="m-err" class="err" role="alert"></p><div class="m-actions"><button type="button" class="btn" id="m-ok">أضف للسلة</button><button type="button" class="btn ghost2" id="m-cancel">إلغاء</button></div></div>';
+modal.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true"><h4 id="m-title"></h4><label class="cnt">عدد السيور<input id="m-cnt" type="text" inputmode="numeric" value="1"></label><p class="cart-hint">اكتب مقاس كل سير بالمللي</p><div id="m-rows" class="m-rows"></div><p id="m-err" class="err" role="alert"></p><div class="m-actions"><button type="button" class="btn" id="m-ok">أضف لطلب السعر</button><button type="button" class="btn ghost2" id="m-cancel">إلغاء</button></div></div>';
 document.body.appendChild(modal);
 let modalId = null, rowVals = [];
 const mv = k => modal.querySelector("#m-" + k);
@@ -46,14 +46,14 @@ mv("ok").addEventListener("click", () => {
   const out = [];
   for(let i = 0; i < n; i++){ const z = rowVals[i] || {}; const o = {len: toEn(z.len||"").trim(), wid: toEn(z.wid||"").trim(), thk: toEn(z.thk||"").trim()}; if(!o.len || !o.wid || !o.thk){ mv("err").textContent = "من فضلك اكتب الطول والعرض والسمك لكل سير (سير " + (i+1) + ")."; return; } out.push(o); }
   const id = modalId; sizes[id] = out; picked.add(id);
-  const g = grid.querySelector('[data-id="' + id + '"]'); if(g) g.textContent = "✓ تمت الإضافة (" + out.length + ") - تعديل";
+  const g = grid.querySelector('[data-id="' + id + '"]'); if(g) g.textContent = "✓ اتضاف (" + out.length + ") - تعديل";
   closeModal(); renderPicked();
 });
-$("#picked").addEventListener("click", e => { const b=e.target.closest("[data-rm]"); if(!b) return; picked.delete(+b.dataset.rm); delete sizes[b.dataset.rm]; const g=grid.querySelector(`[data-id="${b.dataset.rm}"]`); if(g) g.textContent="أضف للطلب"; renderPicked(); });
+$("#picked").addEventListener("click", e => { const b=e.target.closest("[data-rm]"); if(!b) return; picked.delete(+b.dataset.rm); delete sizes[b.dataset.rm]; const g=grid.querySelector(`[data-id="${b.dataset.rm}"]`); if(g) g.textContent="اطلب سعر"; renderPicked(); });
 
 // السلة العائمة: بتظهر بعد "أضف للطلب" وبتخفى لما تبقى فاضية
 const cartBtn = document.createElement("button");
-cartBtn.type = "button"; cartBtn.className = "cart-float"; cartBtn.hidden = true; cartBtn.setAttribute("aria-label", "سلة الطلب");
+cartBtn.type = "button"; cartBtn.className = "cart-float"; cartBtn.hidden = true; cartBtn.setAttribute("aria-label", "طلب عرض السعر");
 cartBtn.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="#fff" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2v2h2l3.6 7.6-1.35 2.45A2 2 0 0 0 7 17h12v-2H7.4l1.1-2h7.45a2 2 0 0 0 1.75-1.03l3.58-6.49A1 1 0 0 0 20.4 4H5.2l-.94-2H1z"/></svg><span class="cart-count">0</span>';
 const cartPanel = document.createElement("div");
 cartPanel.className = "cart-panel"; cartPanel.hidden = true;
@@ -63,12 +63,12 @@ function updateCart(){
   cartBtn.hidden = n === 0;
   cartBtn.querySelector(".cart-count").textContent = n;
   if(!n){ cartPanel.hidden = true; return; }
-  cartPanel.innerHTML = '<h4>طلبك (' + n + ')</h4><ul>' + [...picked].map(id => { const p = PRODUCTS.find(x=>x.id==id); return '<li><div class="li-top"><span>' + p.name + '</span><button type="button" data-cart-rm="' + id + '" aria-label="حذف">×</button></div><small>' + arr(id).map((z,i) => 'سير ' + (i+1) + ': ' + szText(z)).join('<br>') + '</small></li>'; }).join("") + '</ul><button type="button" class="btn" data-cart-go>كمّل الطلب</button>';
+  cartPanel.innerHTML = '<h4>طلب عرض السعر (' + n + ')</h4><ul>' + [...picked].map(id => { const p = PRODUCTS.find(x=>x.id==id); return '<li><div class="li-top"><span>' + p.name + '</span><button type="button" data-cart-rm="' + id + '" aria-label="حذف">×</button></div><small>' + arr(id).map((z,i) => 'سير ' + (i+1) + ': ' + szText(z)).join('<br>') + '</small></li>'; }).join("") + '</ul><button type="button" class="btn" data-cart-go>كمّل طلب عرض السعر</button>';
 }
 cartBtn.addEventListener("click", () => { cartPanel.hidden = !cartPanel.hidden; });
 cartPanel.addEventListener("click", e => {
   const r = e.target.closest("[data-cart-rm]");
-  if(r){ picked.delete(+r.dataset.cartRm); delete sizes[r.dataset.cartRm]; const g = grid.querySelector('[data-id="' + r.dataset.cartRm + '"]'); if(g) g.textContent = "أضف للطلب"; renderPicked(); return; }
+  if(r){ picked.delete(+r.dataset.cartRm); delete sizes[r.dataset.cartRm]; const g = grid.querySelector('[data-id="' + r.dataset.cartRm + '"]'); if(g) g.textContent = "اطلب سعر"; renderPicked(); return; }
   if(e.target.closest("[data-cart-go]")){ cartPanel.hidden = true; $("#order").scrollIntoView({behavior:"smooth"}); }
 });
 if(S.phoneDisplay) $("#contact").textContent = S.phoneDisplay;
@@ -78,15 +78,15 @@ $("#form").addEventListener("submit", async e => {
   if(!f.name.value.trim() || !f.phone.value.trim()){ msg.className="err"; msg.textContent="من فضلك اكتب الاسم ورقم الموبايل."; return; }
   if(f._honey.value) return;
   const items = [...picked].map(itemLine).join("\n") || "—";
-  const data = {"الاسم":f.name.value,"الموبايل":f.phone.value,"الشركة":f.company.value,"المحافظة":f.city.value,"المنتجات":items,"ملاحظات":f.notes.value};
+  const data = {"الاسم":f.name.value,"الموبايل":f.phone.value,"الشركة":f.company.value,"المحافظة":f.city.value,"المنتجات المطلوب سعرها":items,"ملاحظات":f.notes.value};
   if(!S.formKey){ msg.className="err"; msg.textContent="استقبال الطلبات لسه متضبطش. (نسخة تجريبية)"; return; }
   $("#send").disabled = true; msg.className=""; msg.textContent="جاري الإرسال...";
   try{
     const r = await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({...data,access_key:S.formKey,subject:"طلب جديد من موقع العاصمة للسيور",from_name:"موقع العاصمة للسيور"})});
     const j = await r.json().catch(()=>({}));
     if(!r.ok || j.success===false) throw 0;
-    msg.className="ok"; msg.textContent="تم استلام طلبك. هنتواصل معاك قريباً."; f.reset(); picked.clear(); Object.keys(sizes).forEach(k=>delete sizes[k]); renderPicked();
-    grid.querySelectorAll("[data-id]").forEach(b=>b.textContent="أضف للطلب");
+    msg.className="ok"; msg.textContent="تم استلام طلب عرض السعر. هنبعتلك السعر في أقرب وقت."; f.reset(); picked.clear(); Object.keys(sizes).forEach(k=>delete sizes[k]); renderPicked();
+    grid.querySelectorAll("[data-id]").forEach(b=>b.textContent="اطلب سعر");
   }catch(_){ msg.className="err"; msg.textContent="حصلت مشكلة في الإرسال. جرب تاني أو كلمنا مباشرة."; }
   $("#send").disabled = false;
 });
@@ -105,7 +105,7 @@ $("#form").addEventListener("submit", async e => {
     btn.href = "https://wa.me/20" + raw.slice(1);
     btn.addEventListener("click", () => {
       const f = $("#form");
-      const lines = ["السلام عليكم، عايز أطلب من العاصمة للسيور:"];
+      const lines = ["السلام عليكم، عايز أطلب عرض سعر من العاصمة للسيور:"];
       [...picked].forEach((id,i) => lines.push((i+1) + ") " + itemLine(id)));
       if(f.notes.value.trim()) lines.push("تفاصيل: " + f.notes.value.trim());
       if(f.name.value.trim()) lines.push("الاسم: " + f.name.value.trim());
