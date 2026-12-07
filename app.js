@@ -71,7 +71,7 @@ cartPanel.addEventListener("click", e => {
   if(r){ picked.delete(+r.dataset.cartRm); delete sizes[r.dataset.cartRm]; const g = grid.querySelector('[data-id="' + r.dataset.cartRm + '"]'); if(g) g.textContent = "اطلب سعر"; renderPicked(); return; }
   if(e.target.closest("[data-cart-go]")){ cartPanel.hidden = true; $("#order").scrollIntoView({behavior:"smooth"}); }
 });
-if(S.phoneDisplay) $("#contact").textContent = S.phoneDisplay;
+if(S.phoneDisplay) $("#contact").textContent = " — " + S.phoneDisplay;
 $("#form").addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, msg = $("#msg");
@@ -116,7 +116,7 @@ $("#form").addEventListener("submit", async e => {
     btn.addEventListener("click", e => e.preventDefault());
   }
   document.body.appendChild(btn);
-  if(ok && !S.phoneDisplay) $("#contact").textContent = raw;
+  if(ok && !S.phoneDisplay) $("#contact").textContent = " — " + raw;
 })();
 
 /* اخفِ أزرار العوم (واتساب والسلة) لما قسم الطلب يبان، عشان مايغطوش زر الإرسال */
