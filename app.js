@@ -5,10 +5,11 @@ const PRODUCTS = [
   {id:7,name:"سير PVC أخضر للخطوط الصناعية",desc:"سطح أملس متين لخطوط النقل والتعبئة.",img:IMG_GREEN}
 ];
 const S = window.SITE || {}, picked = new Set(), sizes = {};
+const COLS = ["أبيض","أخضر","أزرق","أحمر","أسود","أصفر"];
 const arr = id => sizes[id] || [];
-const szText = z => "الطول " + z.len + " × العرض " + z.wid + " × السمك " + z.thk + " مم";
+const szText = z => (z.col ? "اللون " + z.col + " — " : "") + "الطول " + z.len + " × العرض " + z.wid + " × السمك " + z.thk + " مم";
 const itemLine = id => { const p = PRODUCTS.find(x=>x.id==id), a = arr(id); return p.name + " — العدد: " + a.length + "\n" + a.map((z,i) => "   سير " + (i+1) + ": " + szText(z)).join("\n"); };
-const chipLine = id => { const p = PRODUCTS.find(x=>x.id==id), a = arr(id); return p.name + " ×" + a.length + " (" + a.map(z => z.len + "×" + z.wid + "×" + z.thk).join(" | ") + ")"; };
+const chipLine = id => { const p = PRODUCTS.find(x=>x.id==id), a = arr(id); return p.name + " ×" + a.length + " (" + a.map(z => (z.col ? z.col + " " : "") + z.len + "×" + z.wid + "×" + z.thk).join(" | ") + ")"; };
 const $ = s => document.querySelector(s);
 const grid = $("#grid");
 grid.innerHTML = PRODUCTS.map(p => `<article class="card">${p.img?`<div class="ph pic"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>`:`<div class="ph">⚙</div>`}<h3>${p.name}</h3><p>${p.desc}</p><p class="price-note">السعر حسب المقاس والكمية</p><button type="button" class="btn sm" data-id="${p.id}">اطلب سعر</button></article>`).join("");
@@ -26,11 +27,11 @@ let modalId = null, rowVals = [];
 const mv = k => modal.querySelector("#m-" + k);
 const toEn = t => String(t).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 const MAXN = 20;
-function readRows(){ mv("rows").querySelectorAll(".mrow").forEach((r,i) => { rowVals[i] = {len:r.querySelector("[data-k=len]").value, wid:r.querySelector("[data-k=wid]").value, thk:r.querySelector("[data-k=thk]").value}; }); }
+function readRows(){ mv("rows").querySelectorAll(".mrow").forEach((r,i) => { rowVals[i] = {len:r.querySelector("[data-k=len]").value, wid:r.querySelector("[data-k=wid]").value, thk:r.querySelector("[data-k=thk]").value, col:r.querySelector("[data-k=col]").value}; }); }
 function drawRows(){
   let n = parseInt(toEn(mv("cnt").value), 10); if(!(n >= 1)) n = 1; if(n > MAXN) n = MAXN;
   let h = "";
-  for(let i = 0; i < n; i++){ const z = rowVals[i] || {}; const f = (k,l) => '<label>' + l + '<input type="text" inputmode="decimal" data-k="' + k + '" value="' + String(z[k]||"").replace(/"/g,"") + '"></label>'; h += '<div class="mrow"><b>سير ' + (i+1) + '</b><div class="sz">' + f("len","الطول (مم)") + f("wid","العرض (مم)") + f("thk","السمك (مم)") + '</div></div>'; }
+  for(let i = 0; i < n; i++){ const z = rowVals[i] || {}; const f = (k,l) => '<label>' + l + '<input type="text" inputmode="decimal" data-k="' + k + '" value="' + String(z[k]||"").replace(/"/g,"") + '"></label>'; const opts = '<option value="">اختار اللون</option>' + COLS.map(c => '<option value="' + c + '"' + (z.col === c ? ' selected' : '') + '>' + c + '</option>').join(""); h += '<div class="mrow"><b>سير ' + (i+1) + '</b><div class="sz">' + f("len","الطول (مم)") + f("wid","العرض (مم)") + f("thk","السمك (مم)") + '<label class="colsel">اللون<select data-k="col">' + opts + '</select></label></div></div>'; }
   mv("rows").innerHTML = h;
 }
 function openModal(id){ modalId = id; rowVals = (arr(id)).map(z => ({...z})); mv("title").textContent = PRODUCTS.find(x=>x.id==id).name; mv("cnt").value = rowVals.length || 1; mv("err").textContent = ""; drawRows(); modal.hidden = false; mv("cnt").focus(); }
@@ -44,7 +45,7 @@ mv("ok").addEventListener("click", () => {
   readRows();
   let n = parseInt(toEn(mv("cnt").value), 10); if(!(n >= 1)) n = 1; if(n > MAXN) n = MAXN;
   const out = [];
-  for(let i = 0; i < n; i++){ const z = rowVals[i] || {}; const o = {len: toEn(z.len||"").trim(), wid: toEn(z.wid||"").trim(), thk: toEn(z.thk||"").trim()}; if(!o.len || !o.wid || !o.thk){ mv("err").textContent = "من فضلك اكتب الطول والعرض والسمك لكل سير (سير " + (i+1) + ")."; return; } out.push(o); }
+  for(let i = 0; i < n; i++){ const z = rowVals[i] || {}; const o = {len: toEn(z.len||"").trim(), wid: toEn(z.wid||"").trim(), thk: toEn(z.thk||"").trim(), col: String(z.col||"").trim()}; if(!o.len || !o.wid || !o.thk){ mv("err").textContent = "من فضلك اكتب الطول والعرض والسمك لكل سير (سير " + (i+1) + ")."; return; } if(!o.col){ mv("err").textContent = "من فضلك اختار اللون لكل سير (سير " + (i+1) + ")."; return; } out.push(o); }
   const id = modalId; sizes[id] = out; picked.add(id);
   const g = grid.querySelector('[data-id="' + id + '"]'); if(g) g.textContent = "✓ اتضاف (" + out.length + ") - تعديل";
   closeModal(); renderPicked();
