@@ -51,3 +51,4 @@ footer{background:var(--dark);color:#cfd8ea;border-top:3px solid var(--brand);pa
 .cnt{font-weight:600}.m-rows{display:grid;gap:8px;max-height:48vh;overflow:auto}.mrow{display:grid;gap:4px;background:var(--bg);border-radius:8px;padding:8px}.modal-box{max-height:92vh;overflow:auto}
 
 .price-note{flex:0;color:#8a5a00;font-weight:700;font-size:.85rem;background:#fdf3e2;border:1px solid #f5d9a8;border-radius:999px;padding:2px 10px;align-self:flex-start;margin-top:2px}
+.sz .colsel{grid-column:1/-1}.sz select{font:inherit;padding:6px;border:1px solid var(--line);border-radius:var(--r-ui);width:100%;background:#fbfbfc;font-size:.9rem}
