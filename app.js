@@ -7,9 +7,9 @@ const PRODUCTS = [
 const S = window.SITE || {}, picked = new Set(), sizes = {};
 const COLS = ["أبيض","أخضر","أزرق","أحمر","أسود","أصفر"];
 const arr = id => sizes[id] || [];
-const szText = z => (z.col ? "اللون " + z.col + " — " : "") + "الطول " + z.len + " × العرض " + z.wid + " × السمك " + z.thk + " مم";
+const szText = z => (z.col ? "اللون " + z.col + " — " : "") + "الطول " + z.len + " سم × العرض " + z.wid + " سم × السمك " + z.thk + " مم";
 const itemLine = id => { const p = PRODUCTS.find(x=>x.id==id), a = arr(id); return p.name + " — العدد: " + a.length + "\n" + a.map((z,i) => "   سير " + (i+1) + ": " + szText(z)).join("\n"); };
-const chipLine = id => { const p = PRODUCTS.find(x=>x.id==id), a = arr(id); return p.name + " ×" + a.length + " (" + a.map(z => (z.col ? z.col + " " : "") + z.len + "×" + z.wid + "×" + z.thk).join(" | ") + ")"; };
+const chipLine = id => { const p = PRODUCTS.find(x=>x.id==id), a = arr(id); return p.name + " ×" + a.length + " (" + a.map(z => (z.col ? z.col + " " : "") + z.len + "سم×" + z.wid + "سم×" + z.thk + "مم").join(" | ") + ")"; };
 const $ = s => document.querySelector(s);
 const grid = $("#grid");
 grid.innerHTML = PRODUCTS.map(p => `<article class="card">${p.img?`<div class="ph pic"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>`:`<div class="ph">⚙</div>`}<h3>${p.name}</h3><p>${p.desc}</p><p class="price-note">السعر حسب المقاس والكمية</p><button type="button" class="btn sm" data-id="${p.id}">اطلب سعر</button></article>`).join("");
@@ -21,7 +21,7 @@ function renderPicked(noCart){
 }
 const modal = document.createElement("div");
 modal.className = "modal"; modal.hidden = true;
-modal.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true"><h4 id="m-title"></h4><label class="cnt">عدد السيور<input id="m-cnt" type="text" inputmode="numeric" value="1"></label><p class="cart-hint">اكتب مقاس كل سير بالمللي</p><div id="m-rows" class="m-rows"></div><p id="m-err" class="err" role="alert"></p><div class="m-actions"><button type="button" class="btn" id="m-ok">أضف للطلب</button><button type="button" class="btn ghost2" id="m-cancel">إلغاء</button></div></div>';
+modal.innerHTML = '<div class="modal-box" role="dialog" aria-modal="true"><h4 id="m-title"></h4><label class="cnt">عدد السيور<input id="m-cnt" type="text" inputmode="numeric" value="1"></label><p class="cart-hint">الطول والعرض بالسنتيمتر، والسمك بالملليمتر</p><div id="m-rows" class="m-rows"></div><p id="m-err" class="err" role="alert"></p><div class="m-actions"><button type="button" class="btn" id="m-ok">أضف للطلب</button><button type="button" class="btn ghost2" id="m-cancel">إلغاء</button></div></div>';
 document.body.appendChild(modal);
 let modalId = null, rowVals = [];
 const mv = k => modal.querySelector("#m-" + k);
@@ -31,7 +31,7 @@ function readRows(){ mv("rows").querySelectorAll(".mrow").forEach((r,i) => { row
 function drawRows(){
   let n = parseInt(toEn(mv("cnt").value), 10); if(!(n >= 1)) n = 1; if(n > MAXN) n = MAXN;
   let h = "";
-  for(let i = 0; i < n; i++){ const z = rowVals[i] || {}; const f = (k,l) => '<label>' + l + '<input type="text" inputmode="decimal" data-k="' + k + '" value="' + String(z[k]||"").replace(/"/g,"") + '"></label>'; const opts = '<option value="">اختار اللون</option>' + COLS.map(c => '<option value="' + c + '"' + (z.col === c ? ' selected' : '') + '>' + c + '</option>').join(""); h += '<div class="mrow"><b>سير ' + (i+1) + '</b><div class="sz">' + f("len","الطول (مم)") + f("wid","العرض (مم)") + f("thk","السمك (مم)") + '<label class="colsel">اللون<select data-k="col">' + opts + '</select></label></div></div>'; }
+  for(let i = 0; i < n; i++){ const z = rowVals[i] || {}; const f = (k,l,ph) => '<label>' + l + '<input type="text" inputmode="decimal" data-k="' + k + '" placeholder="' + ph + '" value="' + String(z[k]||"").replace(/"/g,"") + '"></label>'; const opts = '<option value="">اختار اللون</option>' + COLS.map(c => '<option value="' + c + '"' + (z.col === c ? ' selected' : '') + '>' + c + '</option>').join(""); h += '<div class="mrow"><b>سير ' + (i+1) + '</b><div class="sz">' + f("len","الطول (سم)","مثال: 120") + f("wid","العرض (سم)","مثال: 40") + f("thk","السمك (مم)","مثال: 3") + '<label class="colsel">اللون<select data-k="col">' + opts + '</select></label></div></div>'; }
   mv("rows").innerHTML = h;
 }
 function openModal(id){ modalId = id; rowVals = (arr(id)).map(z => ({...z})); mv("title").textContent = PRODUCTS.find(x=>x.id==id).name; mv("cnt").value = rowVals.length || 1; mv("err").textContent = ""; drawRows(); modal.hidden = false; mv("cnt").focus(); }
@@ -73,23 +73,26 @@ cartPanel.addEventListener("click", e => {
   if(e.target.closest("[data-cart-go]")){ cartPanel.hidden = true; $("#order").scrollIntoView({behavior:"smooth"}); }
 });
 if(S.phoneDisplay) $("#contact").textContent = " — " + S.phoneDisplay;
-$("#form").addEventListener("submit", async e => {
+$("#form").addEventListener("submit", e => {
   e.preventDefault();
   const f = e.target, msg = $("#msg");
   if(!f.name.value.trim() || !f.phone.value.trim()){ msg.className="err"; msg.textContent="من فضلك اكتب الاسم ورقم الموبايل."; return; }
   if(f._honey.value) return;
-  const items = [...picked].map(itemLine).join("\n") || "—";
-  const data = {"الاسم":f.name.value,"الموبايل":f.phone.value,"الشركة":f.company.value,"المحافظة":f.city.value,"المنتجات المطلوب سعرها":items,"ملاحظات":f.notes.value};
-  if(!S.formKey){ msg.className="err"; msg.textContent="استقبال الطلبات لسه متضبطش. (نسخة تجريبية)"; return; }
-  $("#send").disabled = true; msg.className=""; msg.textContent="جاري الإرسال...";
-  try{
-    const r = await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({...data,access_key:S.formKey,subject:"طلب جديد من موقع العاصمة للسيور",from_name:"موقع العاصمة للسيور"})});
-    const j = await r.json().catch(()=>({}));
-    if(!r.ok || j.success===false) throw 0;
-    msg.className="ok"; msg.textContent="تم استلام طلب عرض السعر. هنبعتلك السعر في أقرب وقت."; f.reset(); picked.clear(); Object.keys(sizes).forEach(k=>delete sizes[k]); renderPicked();
-    grid.querySelectorAll("[data-id]").forEach(b=>b.textContent="اطلب سعر");
-  }catch(_){ msg.className="err"; msg.textContent="حصلت مشكلة في الإرسال. جرب تاني أو كلمنا مباشرة."; }
-  $("#send").disabled = false;
+  const raw = String(S.whatsapp || "").replace(/[\s-]/g, "");
+  if(!/^01[0125]\d{8}$/.test(raw)){ msg.className="err"; msg.textContent="الطلب عن طريق الواتساب مش متظبط دلوقتي. اتصل بنا على رقم الشركة."; return; }
+  const lines = ["السلام عليكم، عايز أطلب عرض سعر من العاصمة للسيور:", ""];
+  if(picked.size){ [...picked].forEach(id => lines.push(itemLine(id))); }
+  else { lines.push("مفيش منتج مختار لسه"); }
+  lines.push("");
+  lines.push("الاسم: " + f.name.value.trim());
+  lines.push("الموبايل: " + f.phone.value.trim());
+  if(f.company.value.trim()) lines.push("الشركة: " + f.company.value.trim());
+  if(f.city.value.trim()) lines.push("المحافظة: " + f.city.value.trim());
+  if(f.notes.value.trim()) lines.push("ملاحظات: " + f.notes.value.trim());
+  const url = "https://wa.me/20" + raw.slice(1) + "?text=" + encodeURIComponent(lines.join("\n"));
+  msg.className="ok"; msg.textContent="فتحنا واتساب ومعاه تفاصيل طلبك. ابعت الرسالة وهنبعتلك السعر.";
+  const w = window.open(url, "_blank");
+  if(!w) location.href = url;
 });
 
 // زرار واتساب عائم: بيظهر دايماً، وبيشتغل لما الرقم في config.js يبقى رقم موبايل مصري حقيقي
