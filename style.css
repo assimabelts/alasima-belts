@@ -50,5 +50,17 @@ footer{background:var(--dark);color:#E8E2D4;border-top:3px solid var(--brand);pa
 .cart-panel li small{color:var(--mut)}.modal{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:30;padding:16px}.modal[hidden]{display:none}.modal-box{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:18px;width:min(380px,100%);display:grid;gap:10px}.modal-box h4{margin:0}.modal-box .err{margin:0;min-height:1.2em;color:#b3261e;font-size:.9rem}.m-actions{display:flex;gap:8px}.m-actions .btn{flex:1}.btn.ghost2{background:#EFE7D6;color:var(--ink)}
 .cnt{font-weight:600}.m-rows{display:grid;gap:8px;max-height:48vh;overflow:auto}.mrow{display:grid;gap:4px;background:var(--bg);border-radius:8px;padding:8px}.modal-box{max-height:92vh;overflow:auto}
 
+
+.fbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.fcontact{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fphone{color:#F7F3EA;text-decoration:none;font-weight:700;font-size:1.02rem;direction:ltr;unicode-bidi:isolate;letter-spacing:.5px;border-bottom:2px solid #ffffff2e;padding-bottom:3px}
+.fphone:hover{color:var(--brand);border-color:var(--brand)}
+.fwa{background:var(--brand);color:#0E2A47;text-decoration:none;font-weight:700;padding:7px 16px;border-radius:999px;font-size:.9rem}
+.fwa:hover{background:#ff8340}
+.fcopy{color:#E8E2D4}
+.callline{margin:16px 0 0;font-size:.97rem;color:var(--mut)}
+.callline a{color:var(--ink);font-weight:700;text-decoration:none;direction:ltr;unicode-bidi:isolate;display:inline-block;border-bottom:2px solid var(--brand);padding-bottom:1px}
+.callline a:hover{color:var(--brand)}
+@media(max-width:560px){.fbar{justify-content:center;text-align:center;gap:12px}.fcontact{justify-content:center}}
 .price-note{flex:0;color:#8A3B00;font-weight:700;font-size:.85rem;background:#FDEDE4;border:1px solid #F5CBB2;border-radius:999px;padding:2px 10px;align-self:flex-start;margin-top:2px}
 .sz .colsel{grid-column:1/-1}.sz select{font:inherit;padding:6px;border:1px solid var(--line);border-radius:var(--r-ui);width:100%;background:#FFFDF9;font-size:.9rem}
